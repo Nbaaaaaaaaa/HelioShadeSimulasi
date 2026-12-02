@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>HelioShade 3D: jelajahi bagian-bagiannya</title>
+    <style>
+      :root {
+        --bg: #f6f5ef;
+        --fg: #1c2b27;
+        --mut: #55655f;
+        --card: #ffffff;
+        --bd: #d6dbd0;
+        --acc: #0f6e56;
+        --accbg: #e1f5ee;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #14201d;
+          --fg: #e8efe9;
+          --mut: #a3b4ac;
+          --card: #1d2c28;
+          --bd: #2f423c;
+          --acc: #5dcaa5;
+          --accbg: #0f3b30;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #14201d;
+        --fg: #e8efe9;
+        --mut: #a3b4ac;
+        --card: #1d2c28;
+        --bd: #2f423c;
+        --acc: #5dcaa5;
+        --accbg: #0f3b30;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 "Avenir Next",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      .app {
+        display: grid;
+        height: 100%;
+        grid-template-columns: 300px minmax(0, 1fr);
+      }
+      .side {
+        overflow: auto;
+        padding: 18px 14px;
+        border-right: 1px solid var(--bd);
+        background: var(--bg);
+      }
+      h1 {
+        font-size: 1.6rem;
+        line-height: 1.1;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+      .lead {
+        color: var(--mut);
+        font-size: 0.88rem;
+        margin: 0 0 14px;
+      }
+      .nav button {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        padding: 9px 10px;
+        margin: 0 0 4px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .nav button:hover {
+        background: var(--card);
+        border-color: var(--bd);
+      }
+      .nav button.on {
+        background: var(--accbg);
+        border-color: var(--acc);
+      }
+      .nav b {
+        display: inline-grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--acc);
+        color: var(--bg);
+        font-size: 0.75rem;
+        flex: none;
+      }
+      .ctl {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--bd);
+      }
+      .ctl label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--mut);
+        margin: 10px 0 2px;
+      }
+      .ctl input[type="range"] {
+        width: 100%;
+        accent-color: var(--acc);
+      }
+      .ctl button {
+        margin-top: 10px;
+        font: inherit;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--bd);
+        background: var(--card);
+        color: var(--fg);
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+      .stage {
+        position: relative;
+        min-height: 0;
+      }
+      .sh {
+        font-size: 0.95rem;
+        margin: 0 0 6px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        color: var(--mut);
+        margin: 8px 0 3px;
+      }
+      .bar {
+        height: 7px;
+        border-radius: 99px;
+        background: var(--bd);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--acc);
+        border-radius: 99px;
+      }
+      .bar i.a {
+        background: #ef9f27;
+      }
+      .status {
+        font-weight: 600;
+        font-size: 0.88rem;
+        margin: 2px 0 6px;
+        min-height: 3em;
+      }
+      .kv {
+        font-size: 0.85rem;
+        color: var(--mut);
+        margin: 6px 0;
+      }
+      .kv b {
+        color: var(--fg);
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #cv {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+      }
+      #cv canvas {
+        display: block;
+      }
+      .info {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        max-width: min(430px, calc(100% - 28px));
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+      }
+      .info h2 {
+        font-size: 1.05rem;
+        margin: 0 0 4px;
+      }
+      .info p {
+        margin: 4px 0;
+        font-size: 0.9rem;
+      }
+      .info .bio {
+        color: var(--acc);
+        font-size: 0.85rem;
+      }
+      @media (max-width: 760px) {
+        .app {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr) 38%;
+        }
+        .side {
+          order: 2;
+          border-right: 0;
+          border-top: 1px solid var(--bd);
+        }
+        .stage {
+          order: 1;
+        }
+        h1,
+        .lead {
+          display: none;
+        }
+        .info {
+          padding: 10px 12px;
+          font-size: 0.9rem;
+        }
+        .info p {
+          font-size: 0.82rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <nav class="side">
+        <h1>HelioShade 3D</h1>
+        <p class="lead">
+          Putar, zoom, lalu pilih bagian di daftar atau langsung di model untuk
+          melihat fungsinya.
+        </p>
+        <div class="nav" id="nav"></div>
+        <div class="ctl">
+          <h2 class="sh">Indikator</h2>
+          <p class="status" id="st">Menunggu</p>
+          <div class="row"><span>Sensor kiri</span><span id="tl"></span></div>
+          <div class="bar"><i id="bl" class="a"></i></div>
+          <div class="row"><span>Sensor kanan</span><span id="tr"></span></div>
+          <div class="bar"><i id="br" class="a"></i></div>
+          <p class="kv">
+            Sudut atap: <b id="tt">0°</b> · Jam RTC: <b id="hr">12:00</b>
+          </p>
+          <div class="row">
+            <span>Panel mengikuti matahari</span><span id="tp"></span>
+          </div>
+          <div class="bar"><i id="bp"></i></div>
+          <div class="row">
+            <span>Panel diam (datar)</span><span id="ts"></span>
+          </div>
+          <div class="bar"><i id="bs" class="a"></i></div>
+          <div class="row"><span>Baterai</span><span id="tb"></span></div>
+          <div class="bar"><i id="bb"></i></div>
+          <p class="kv">Lampu LED: <b id="lp">mati</b></p>
+          <div class="btns">
+            <button type="button" id="bCloud">Cuaca: Cerah</button
+            ><button type="button" id="bWind">Angin: Normal</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="ex">Tampilan terurai</label
+          ><input type="range" id="ex" min="0" max="100" value="0" />
+          <label for="sun">Geser matahari (atau seret di model)</label
+          ><input type="range" id="sun" min="-100" max="100" value="30" />
+          <label><input type="checkbox" id="auto" /> Putar otomatis</label>
+          <button type="button" id="reset">Atur ulang tampilan</button>
+        </div>
+      </nav>
+      <main class="stage">
+        <div id="cv"></div>
+        <section class="info" id="info">
+          <h2>Prototipe HelioShade</h2>
+          <p>
+            Seret matahari di model agar atap mengikutinya. Seret latar untuk
+            memutar, scroll untuk zoom, klik bagian untuk detail.
+          </p>
+        </section>
+      </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+      const $ = (i) => document.getElementById(i),
+        T = THREE,
+        cv = $("cv"),
+        RAD = Math.PI / 180,
+        cl = (v, a, b) => Math.max(a, Math.min(b, v)),
+        V = (x, y, z) => new T.Vector3(x, y, z);
+      const R = new T.WebGLRenderer({ antialias: true });
+      R.setPixelRatio(Math.min(devicePixelRatio, 2));
+      R.shadowMap.enabled = true;
+      R.shadowMap.type = T.PCFSoftShadowMap;
+      R.toneMapping = T.ACESFilmicToneMapping;
+      R.toneMappingExposure = 1.05;
+      R.outputEncoding = T.sRGBEncoding;
+      cv.appendChild(R.domElement);
+      const sc = new T.Scene(),
+        cam = new T.PerspectiveCamera(40, 1, 0.1, 200);
+      const skyC = document.createElement("canvas");
+      skyC.width = 2;
+      skyC.height = 128;
+      const skyX = skyC.getContext("2d"),
+        skyT = new T.CanvasTexture(skyC);
+      skyT.encoding = T.sRGBEncoding;
+      sc.background = skyT;
+      const mx = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t),
+        rg = (a) => "rgb(" + a.map(Math.round) + ")";
+      function sky(e, c) {
+        let top = mx([8, 12, 34], [74, 143, 214], e),
+          bot = mx([27, 36, 66], [227, 240, 248], e);
+        bot = mx(
+          bot,
+          [242, 166, 90],
+          cl(1 - Math.abs(e - 0.2) / 0.2, 0, 1) * 0.7,
+        );
+        top = mx(top, [143, 152, 163], 0.55 * c);
+        bot = mx(bot, [170, 177, 186], 0.55 * c);
+        const g = skyX.createLinearGradient(0, 0, 0, 128);
+        g.addColorStop(0, rg(top));
+        g.addColorStop(1, rg(bot));
+        skyX.fillStyle = g;
+        skyX.fillRect(0, 0, 2, 128);
+        skyT.needsUpdate = true;
+      }
+      const hemi = new T.HemisphereLight(0xdff0ff, 0x77756c, 0.9);
+      sc.add(hemi);
+      const L = new T.DirectionalLight(0xfff2d8, 2.3);
+      L.castShadow = true;
+      L.shadow.mapSize.set(2048, 2048);
+      const sh = L.shadow.camera;
+      sh.left = sh.bottom = -9;
+      sh.right = sh.top = 9;
+      sh.near = 1;
+      sh.far = 50;
+      L.shadow.bias = -0.0005;
+      sc.add(L);
+      const sunB = new T.Mesh(
+        new T.SphereGeometry(1.2, 24, 16),
+        new T.MeshBasicMaterial({ color: 0xffd27a }),
+      );
+      sc.add(sunB);
+      const cmat = new T.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+        }),
+        cloudsG = new T.Group();
+      [
+        [-12, 15, -8],
+        [8, 17, -12],
+        [14, 14, -3],
+        [-6, 18, -14],
+      ].forEach((c) => {
+        for (let i = 0; i < 4; i++) {
+          const s = new T.Mesh(
+            new T.SphereGeometry(2.2 - i * 0.25, 12, 10),
+            cmat,
+          );
+          s.position.set(c[0] + i * 1.8 - 2.5, c[1] + (i % 2) * 0.6, c[2]);
+          s.scale.y = 0.6;
+          cloudsG.add(s);
+        }
+      });
+      sc.add(cloudsG);
+      const gnd = new T.Mesh(
+        new T.CircleGeometry(16, 72),
+        new T.MeshStandardMaterial({
+          color: 0x55574f,
+          roughness: 0.95,
+          metalness: 0,
+        }),
+      );
+      gnd.rotation.x = -Math.PI / 2;
+      gnd.receiveShadow = true;
+      sc.add(gnd);
+      for (let x = -14; x <= 14; x += 4) {
+        const s = new T.Mesh(
+          new T.BoxGeometry(2.4, 0.02, 0.22),
+          new T.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.35,
+          }),
+        );
+        s.position.set(x, 0.011, 7.5);
+        sc.add(s);
+      }
+      const M = (c, o) =>
+        new T.MeshStandardMaterial(
+          Object.assign({ color: c, roughness: 0.5, metalness: 0.25 }, o || {}),
+        );
+      const B = (w, h, d) => new T.BoxGeometry(w, h, d),
+        C = (a, b, h, s) => new T.CylinderGeometry(a, b, h, s || 32);
+      const add = (g, geo, m, x, y, z) => {
+        const o = new T.Mesh(geo, m);
+        o.position.set(x || 0, y || 0, z || 0);
+        o.castShadow = o.receiveShadow = true;
+        g.add(o);
+        return o;
+      };
+      const P = {},
+        ldr = [],
+        dev = new T.Group();
+      dev.position.y = 2.2;
+      sc.add(dev);
+      function mk(id, parent, dir) {
+        const g = new T.Group();
+        parent.add(g);
+        P[id] = { g, dir: dir || V(0, 0, 0) };
+        return g;
+      }
+      // plat dasar
+      let g = mk("base", dev, V(0, 0.3, 0));
+      add(g, B(4.2, 0.3, 4.2), M(0x8c9399), 0, 0.15, 0);
+      [
+        [-1.8, -1.8],
+        [1.8, -1.8],
+        [-1.8, 1.8],
+        [1.8, 1.8],
+      ].forEach((p) =>
+        add(g, C(0.13, 0.13, 0.08, 16), M(0x444441), p[0], 0.34, p[1]),
+      );
+      // tiang
+      g = mk("pole", dev);
+      add(
+        g,
+        C(0.23, 0.23, 4.6),
+        M(0xaab0b5, { metalness: 0.6, roughness: 0.35 }),
+        0,
+        2.6,
+        0,
+      );
+      add(g, C(0.42, 0.42, 0.18), M(0x8c9399), 0, 0.4, 0);
+      // kotak kontrol
+      g = mk("control", dev, V(2.6, 0, 1.6));
+      add(g, B(1.5, 0.95, 1.05), M(0x1d9e75), 1.7, 0.775, 0.9);
+      add(g, B(1.56, 0.08, 1.1), M(0x0f6e56), 1.7, 1.29, 0.9);
+      add(
+        g,
+        new T.SphereGeometry(0.07, 16, 12),
+        M(0x39ff7a, { emissive: 0x39ff7a, emissiveIntensity: 0.8 }),
+        1.4,
+        0.95,
+        1.43,
+      );
+      add(
+        g,
+        new T.SphereGeometry(0.07, 16, 12),
+        M(0xff5a4d, { emissive: 0xff3b30, emissiveIntensity: 0.8 }),
+        1.65,
+        0.95,
+        1.43,
+      );
+      add(g, B(0.34, 0.16, 0.06), M(0x26215c), 2.05, 0.7, 1.43);
+      add(
+        g,
+        new T.TubeGeometry(
+          new T.CatmullRomCurve3([
+            V(0.45, 5.1, 0.35),
+            V(0.9, 3.4, 0.6),
+            V(1.2, 1.8, 0.8),
+            V(1.5, 1.3, 0.9),
+          ]),
+          32,
+          0.035,
+          8,
+        ),
+        M(0x222222, { roughness: 0.8 }),
+      );
+      // servo
+      g = mk("servo", dev, V(0, 1.1, 0));
+      add(g, B(0.95, 0.7, 0.8), M(0x7f77dd), 0, 5.25, 0);
+      add(g, B(1.4, 0.06, 0.8), M(0x534ab7), 0, 5.1, 0);
+      const hg = new T.Group();
+      hg.position.set(0, 5.7, 0);
+      g.add(hg);
+      add(hg, C(0.26, 0.26, 0.2), M(0xd3d1c7));
+      add(hg, B(0.9, 0.06, 0.18), M(0xf1efe8), 0, 0.12, 0);
+      // atap
+      const can = new T.Group();
+      can.position.set(0, 6.05, 0);
+      dev.add(can);
+      g = mk("canopy", can);
+      add(g, B(6.2, 0.08, 4.4), M(0x5dcaa5, { roughness: 0.85, metalness: 0 }));
+      [-2.2, 2.2].forEach((z) =>
+        add(g, B(6.4, 0.14, 0.14), M(0x444441), 0, 0, z),
+      );
+      [-3.1, 3.1].forEach((x) =>
+        add(g, B(0.14, 0.14, 4.4), M(0x444441), x, 0, 0),
+      );
+      add(g, C(0.34, 0.34, 0.12), M(0x444441), 0, -0.1, 0);
+      // panel surya
+      const pc = document.createElement("canvas");
+      pc.width = pc.height = 512;
+      const px = pc.getContext("2d"),
+        pg = px.createLinearGradient(0, 0, 512, 512);
+      pg.addColorStop(0, "#1b4f8f");
+      pg.addColorStop(1, "#2f80d6");
+      px.fillStyle = pg;
+      px.fillRect(0, 0, 512, 512);
+      px.strokeStyle = "rgba(255,255,255,.4)";
+      px.lineWidth = 2;
+      for (let i = 0; i <= 6; i++) {
+        px.beginPath();
+        px.moveTo((i * 512) / 6, 0);
+        px.lineTo((i * 512) / 6, 512);
+        px.stroke();
+      }
+      for (let j = 0; j <= 4; j++) {
+        px.beginPath();
+        px.moveTo(0, j * 128);
+        px.lineTo(512, j * 128);
+        px.stroke();
+      }
+      const pt = new T.CanvasTexture(pc);
+      pt.encoding = T.sRGBEncoding;
+      pt.anisotropy = 4;
+      g = mk("panel", can, V(0, 1.4, 0));
+      const sm = M(0x9aa3ab);
+      add(
+        g,
+        B(5.6, 0.08, 3.8),
+        [
+          sm,
+          sm,
+          M(0xffffff, { map: pt, roughness: 0.25, metalness: 0.4 }),
+          sm,
+          sm,
+          sm,
+        ],
+        0,
+        0.09,
+        0,
+      );
+      // sensor
+      g = mk("sensor", can, V(0, 2.6, 0));
+      add(g, B(0.9, 0.14, 0.9), M(0x333333), 0, 0.2, 0);
+      [
+        [-0.22, -0.22],
+        [0.22, -0.22],
+        [-0.22, 0.22],
+        [0.22, 0.22],
+      ].forEach((p) =>
+        ldr.push({
+          x: p[0],
+          m: add(
+            g,
+            C(0.13, 0.13, 0.07, 20),
+            M(0xef9f27, { emissive: 0xffa500, emissiveIntensity: 0.5 }),
+            p[0],
+            0.3,
+            p[1],
+          ),
+        }),
+      );
+      add(g, B(0.9, 0.2, 0.05), M(0x26215c), 0, 0.34, 0);
+      add(g, B(0.05, 0.2, 0.9), M(0x26215c), 0, 0.34, 0);
+      // lampu LED
+      g = mk("lamp", can, V(0, -1.9, 0));
+      add(g, C(0.03, 0.03, 0.3, 12), M(0x444441), -1.7, -0.19, 0);
+      add(g, C(0.2, 0.26, 0.16), M(0x444441), -1.7, -0.4, 0);
+      const lampM = M(0xfac775, {
+        emissive: 0xffb347,
+        emissiveIntensity: 0.15,
+      });
+      add(g, new T.SphereGeometry(0.17, 20, 16), lampM, -1.7, -0.55, 0);
+      const lampL = new T.PointLight(0xffc266, 0, 9);
+      lampL.position.set(-1.7, -0.7, 0);
+      g.add(lampL);
+      // gerobak
+      g = mk("cart", sc, V(0, -0.7, 0));
+      add(g, B(8.6, 0.25, 5), M(0xb4b2a9), 0, 2.075, 0);
+      add(
+        g,
+        B(8, 1.5, 4.6),
+        M(0xf0997b, { roughness: 0.7, metalness: 0.05 }),
+        0,
+        1.2,
+        0,
+      );
+      [
+        [-3, -2.4],
+        [3, -2.4],
+        [-3, 2.4],
+        [3, 2.4],
+      ].forEach((p) => {
+        const w = add(
+          g,
+          C(0.65, 0.65, 0.3, 28),
+          M(0x333331, { roughness: 0.8 }),
+          p[0],
+          0.65,
+          p[1],
+        );
+        w.rotation.x = Math.PI / 2;
+      });
+      [
+        [-3.5, 0.3, 0xe24b4a],
+        [-3, -0.5, 0xef9f27],
+        [-3.6, -0.9, 0x97c459],
+        [3.3, 0.5, 0xe24b4a],
+        [3.6, -0.4, 0xef9f27],
+        [3, -0.9, 0x97c459],
+      ].forEach((p) =>
+        add(
+          g,
+          new T.SphereGeometry(0.3, 18, 14),
+          M(p[2], { roughness: 0.6, metalness: 0 }),
+          p[0],
+          2.5,
+          p[1],
+        ),
+      );
+
+      // Bunga matahari di sekeliling gerobak.
+      // Kepala bunga dibuat menghadap sumbu +Y, lalu diarahkan ke posisi matahari
+      // setiap frame agar kelopak selalu mengikuti arah datangnya cahaya.
+      const sunflowers = [];
+      const petalMat = M(0xffc928, { roughness: 0.72, metalness: 0 });
+      const petalTipMat = M(0xffdf55, { roughness: 0.72, metalness: 0 });
+      const flowerCenterMat = M(0x5b351b, { roughness: 0.95, metalness: 0 });
+      const stemMat = M(0x3f8b45, { roughness: 0.9, metalness: 0 });
+      const leafMat = M(0x58a64b, { roughness: 0.9, metalness: 0 });
+
+      function makeSunflower(x, z, scale, phase = 0) {
+        const flower = new T.Group();
+        flower.position.set(x, 0, z);
+        flower.rotation.y = phase;
+        sc.add(flower);
+
+        const stemHeight = 1.75 * scale;
+        add(
+          flower,
+          C(0.075 * scale, 0.095 * scale, stemHeight, 12),
+          stemMat,
+          0,
+          stemHeight / 2,
+          0,
+        );
+
+        // Dua daun pada batang.
+        const leaf1 = add(
+          flower,
+          new T.SphereGeometry(0.34 * scale, 16, 12),
+          leafMat,
+          -0.23 * scale,
+          stemHeight * 0.48,
+          0,
+        );
+        leaf1.scale.set(1.35, 0.16, 0.48);
+        leaf1.rotation.z = -0.42;
+
+        const leaf2 = add(
+          flower,
+          new T.SphereGeometry(0.32 * scale, 16, 12),
+          leafMat,
+          0.23 * scale,
+          stemHeight * 0.68,
+          0,
+        );
+        leaf2.scale.set(1.25, 0.16, 0.46);
+        leaf2.rotation.z = 0.48;
+
+        // Kepala bunga: bidang kelopak berada pada bidang XZ lokal.
+        const head = new T.Group();
+        head.position.set(0, stemHeight + 0.08 * scale, 0);
+        flower.add(head);
+
+        const petalCount = 14;
+        for (let i = 0; i < petalCount; i++) {
+          const a = (i / petalCount) * Math.PI * 2;
+          const petal = add(
+            head,
+            new T.SphereGeometry(0.34 * scale, 14, 10),
+            i % 2 ? petalMat : petalTipMat,
+            Math.cos(a) * 0.38 * scale,
+            0,
+            Math.sin(a) * 0.38 * scale,
+          );
+          petal.scale.set(0.48, 0.13, 1.25);
+          petal.rotation.y = -a;
+        }
+
+        add(
+          head,
+          new T.SphereGeometry(0.31 * scale, 20, 16),
+          flowerCenterMat,
+          0,
+          0.035 * scale,
+          0,
+        );
+
+        sunflowers.push({ flower, head, scale });
+      }
+
+      // Ditanam di luar badan gerobak supaya tidak menutupi roda maupun area dagang.
+      [
+        [-5.5, -3.4, 1.05, 0.1],
+        [-5.7, 0.0, 0.88, 0.8],
+        [-5.4, 3.5, 1.0, 1.4],
+        [5.5, -3.5, 0.95, 0.4],
+        [5.7, 0.0, 1.08, 1.1],
+        [5.4, 3.5, 0.9, 1.8],
+        [-2.7, -4.0, 0.78, 0.6],
+        [2.8, 4.0, 0.82, 1.5],
+      ].forEach((p) => makeSunflower(p[0], p[1], p[2], p[3]));
+
+      for (const k in P)
+        P[k].g.traverse((o) => {
+          o.userData.part = k;
+        });
+      const D = [
+        [
+          "cart",
+          "Gerobak pedagang",
+          "Tempat usaha pedagang. Atap dipasang di atas gerobak sehingga bayangannya jatuh ke area dagang dan pedagang.",
+          "Penerapan baru: fungsi meneduhkan dipilih manusia.",
+        ],
+        [
+          "base",
+          "Plat dasar",
+          "Alas logam atau kayu yang dipasang kuat di gerobak. Menahan beban tiang dan menjaga alat stabil saat tertiup angin.",
+          "Seperti akar yang menopang batang.",
+        ],
+        [
+          "pole",
+          "Tiang penyangga",
+          "Pipa penyangga yang membawa servo dan atap. Kabel servo ke kotak kontrol dipasang di sampingnya.",
+          "Seperti batang yang menopang kepala bunga.",
+        ],
+        [
+          "control",
+          "Kotak kontrol",
+          "Berisi mikrokontroler (Arduino atau ESP32), modul RTC, pengatur pengisian, dan baterai. LED menunjukkan status, dan port USB untuk mengisi daya HP.",
+          "Jam internal (RTC) meniru ritme sirkadian bunga matahari.",
+        ],
+        [
+          "servo",
+          "Servo penggerak",
+          "Memiringkan atap ke kiri dan kanan. Bergerak beberapa menit sekali dan berhenti saat sensor seimbang, jadi hemat daya.",
+          "Meniru sisi batang yang tumbuh lebih cepat sehingga batang melengkung ke cahaya.",
+        ],
+        [
+          "canopy",
+          "Atap dan rangka",
+          "Rangka aluminium ringan dengan kain UV atau terpal reflektif. Menjatuhkan bayangan di belakangnya untuk pedagang dan dagangan, dan kembali datar saat angin kencang atau malam.",
+          "Meniru kepala bunga yang menghadap cahaya.",
+        ],
+        [
+          "panel",
+          "Panel surya",
+          "Ikut menghadap matahari sehingga menangkap sinar lebih lama. Dayanya mengisi baterai untuk alat, lampu, dan USB.",
+          "Satu gerakan untuk dua manfaat: teduh dan listrik.",
+        ],
+        [
+          "sensor",
+          "Sensor arah matahari",
+          "Empat LDR dipisah sekat tanda +. Sisi yang lebih terang menunjukkan arah matahari, dan servo bergerak sampai keempatnya seimbang.",
+          "Meniru batang yang membandingkan cahaya di kedua sisinya.",
+        ],
+        [
+          "lamp",
+          "Lampu LED",
+          "Menyala malam hari memakai daya baterai untuk menerangi dagangan. Dipasang di bawah atap agar tidak menyilaukan.",
+          "Memakai energi yang dikumpulkan siang hari.",
+        ],
+      ];
+      const nav = $("nav"),
+        info = $("info");
+      let sel = null;
+      D.forEach((d, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.id = d[0];
+        b.innerHTML = "<b>" + (i + 1) + "</b><span>" + d[1] + "</span>";
+        b.onclick = () => pick(sel === d[0] ? null : d[0]);
+        nav.appendChild(b);
+      });
+      const ctl = new T.OrbitControls(cam, R.domElement);
+      ctl.enableDamping = true;
+      ctl.dampingFactor = 0.08;
+      ctl.minDistance = 3;
+      ctl.maxDistance = 30;
+      ctl.maxPolarAngle = 1.52;
+      ctl.autoRotateSpeed = 1.2;
+      const HOME = { p: V(12, 9.5, 14), t: V(0, 5, 0) };
+      cam.position.copy(HOME.p);
+      ctl.target.copy(HOME.t);
+      let go = false,
+        goal = { t: V(0, 0, 0), p: V(0, 0, 0) };
+      function pick(id) {
+        sel = id;
+        [...nav.children].forEach((b) =>
+          b.classList.toggle("on", b.dataset.id === id),
+        );
+        for (const k in P)
+          P[k].g.traverse((o) => {
+            if (o.isMesh)
+              [].concat(o.material).forEach((m) => {
+                m.transparent = !!id && k !== id;
+                m.opacity = id && k !== id ? 0.14 : 1;
+                m.needsUpdate = true;
+              });
+          });
+        if (!id) {
+          info.innerHTML =
+            "<h2>Prototipe HelioShade</h2><p>Seret matahari di model agar atap mengikutinya. Seret latar untuk memutar, scroll untuk zoom, klik bagian untuk detail.</p>";
+          return;
+        }
+        const d = D.find((x) => x[0] === id);
+        info.innerHTML =
+          "<h2>" +
+          d[1] +
+          "</h2><p>" +
+          d[2] +
+          '</p><p class="bio">Biomimikri: ' +
+          d[3] +
+          "</p>";
+        const bb = new T.Box3().setFromObject(P[id].g),
+          c = bb.getCenter(V(0, 0, 0)),
+          s = bb.getSize(V(0, 0, 0)).length(),
+          dir = cam.position.clone().sub(ctl.target).normalize();
+        goal.t = c;
+        goal.p = c.clone().add(dir.multiplyScalar(cl(s * 1.7, 4.5, 17)));
+        go = true;
+      }
+      let dn = null;
+      R.domElement.addEventListener("pointerdown", (e) => {
+        dn = [e.clientX, e.clientY];
+      });
+      R.domElement.addEventListener("pointerup", (e) => {
+        if (!dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 5) return;
+        const r = R.domElement.getBoundingClientRect(),
+          v = new T.Vector2(
+            ((e.clientX - r.left) / r.width) * 2 - 1,
+            (-(e.clientY - r.top) / r.height) * 2 + 1,
+          ),
+          rc = new T.Raycaster();
+        rc.setFromCamera(v, cam);
+        const h = rc
+          .intersectObjects(sc.children, true)
+          .find((i) => i.object.userData.part);
+        pick(h ? h.object.userData.part : null);
+      });
+      let ex = 0,
+        exT = 0,
+        tilt = 0,
+        phi = 30,
+        cloudy = false,
+        wind = false,
+        bat = 35,
+        cd = 0,
+        lt = performance.now();
+      const ray = new T.Raycaster(),
+        pl = new T.Plane(V(0, 0, 1), -3),
+        pv = V(0, 0, 0);
+      let ds = false;
+      const ndc = (e) => {
+        const r = R.domElement.getBoundingClientRect();
+        return new T.Vector2(
+          ((e.clientX - r.left) / r.width) * 2 - 1,
+          (-(e.clientY - r.top) / r.height) * 2 + 1,
+        );
+      };
+      R.domElement.addEventListener(
+        "pointerdown",
+        (e) => {
+          ray.setFromCamera(ndc(e), cam);
+          if (ray.intersectObject(sunB).length) {
+            ds = true;
+            dn = null;
+            R.domElement.setPointerCapture(e.pointerId);
+            e.stopImmediatePropagation();
+          }
+        },
+        true,
+      );
+      R.domElement.addEventListener("pointermove", (e) => {
+        if (!ds) return;
+        ray.setFromCamera(ndc(e), cam);
+        if (ray.ray.intersectPlane(pl, pv))
+          setSun(Math.atan2(pv.x, pv.y) / RAD);
+      });
+      R.domElement.addEventListener("pointerup", () => {
+        ds = false;
+      });
+      const pc2 = (id, v) => {
+        $(id).style.width = cl(v * 100, 0, 100).toFixed(0) + "%";
+      };
+      $("bCloud").onclick = () => {
+        cloudy = !cloudy;
+        $("bCloud").textContent = "Cuaca: " + (cloudy ? "Mendung" : "Cerah");
+      };
+      $("bWind").onclick = () => {
+        wind = !wind;
+        $("bWind").textContent = "Angin: " + (wind ? "Kencang" : "Normal");
+      };
+      $("ex").oninput = (e) => {
+        exT = e.target.value / 100;
+      };
+      function setSun(a) {
+        phi = cl(a, -100, 100);
+        $("sun").value = phi;
+      }
+      $("sun").oninput = (e) => setSun(+e.target.value);
+      setSun(30);
+      $("auto").onchange = (e) => {
+        ctl.autoRotate = e.target.checked;
+      };
+      $("reset").onclick = () => {
+        pick(null);
+        goal.p = HOME.p.clone();
+        goal.t = HOME.t.clone();
+        go = true;
+      };
+      function rs() {
+        const w = cv.clientWidth,
+          h = cv.clientHeight;
+        R.setSize(w, h);
+        cam.aspect = w / h;
+        cam.updateProjectionMatrix();
+      }
+      new ResizeObserver(rs).observe(cv);
+      rs();
+      (function tick() {
+        requestAnimationFrame(tick);
+        const now = performance.now(),
+          dt = Math.min(0.05, (now - lt) / 1000);
+        lt = now;
+        ex += (exT - ex) * 0.08;
+        const co = Math.cos(phi * RAD),
+          up = co > 0.04;
+        let I = up ? cl(co * 2, 0.12, 1) : 0;
+        if (cloudy) I *= 0.3;
+        const d = phi - tilt;
+        let Lv, Rv;
+        if (cloudy) {
+          Lv = Rv = I * 0.5;
+        } else {
+          Lv = I * cl(0.5 - d / 70, 0, 1);
+          Rv = I * cl(0.5 + d / 70, 0, 1);
+        }
+        const df = Rv - Lv,
+          stp = 40 * dt,
+          mv = (t) => {
+            tilt += cl(t - tilt, -stp, stp);
+          };
+        let mode;
+        if (wind || !up) {
+          mode = "aman";
+          mv(0);
+        } else if (cloudy) {
+          mode = "rtc";
+          mv(cl(phi, -50, 50));
+        } else if (Math.abs(df) > 0.03 * Math.max(I, 0.2)) {
+          const s = Math.sign(df);
+          if ((tilt >= 50 && s > 0) || (tilt <= -50 && s < 0)) mode = "batas";
+          else {
+            mode = "gerak";
+            tilt += s * stp;
+          }
+        } else mode = "kunci";
+        tilt = cl(tilt, -50, 50);
+        cd += ((cloudy ? 1 : 0) - cd) * Math.min(1, dt * 3);
+        const e = cl(co * 1.6, 0, 1);
+        sky(e, cd);
+        const sp = V(18 * Math.sin(phi * RAD), 18 * co, 3);
+        sunB.position.copy(sp);
+        sunB.visible = sp.y > -0.4;
+
+        // Kepala bunga perlahan menoleh ke arah matahari.
+        // Saat malam, bunga kembali menghadap ke atas.
+        sunflowers.forEach(({ flower, head }) => {
+          const flowerWorld = flower.getWorldPosition(V(0, 0, 0));
+          const towardSun = (up ? sunB.position.clone() : V(0, 1, 0))
+            .sub(flowerWorld)
+            .normalize();
+          const targetRotation = new T.Quaternion().setFromUnitVectors(
+            V(0, 1, 0),
+            towardSun,
+          );
+          head.quaternion.slerp(targetRotation, Math.min(1, dt * 2.2));
+        });
+
+        L.position.copy(sp);
+        L.intensity = up ? (cloudy ? 0.9 : 2.4) * cl(co * 2, 0.15, 1) : 0;
+        L.color.setRGB(1, 0.78 + 0.2 * e, 0.55 + 0.4 * e);
+        hemi.intensity = 0.25 + 0.65 * e * (1 - 0.4 * cd);
+        cmat.opacity = cd * 0.92;
+        cloudsG.visible = cd > 0.02;
+        const pw = up ? I * Math.max(0, Math.cos(d * RAD)) : 0,
+          ps = up ? I * Math.max(0, Math.cos(cl(phi, -90, 90) * RAD)) : 0,
+          lamp = !up || co < 0.22;
+        bat = cl(bat + pw * 6 * dt - (lamp ? 2.5 * dt : 0), 0, 100);
+        const on = lamp && bat > 0;
+        lampM.emissiveIntensity = on ? 1.6 : 0.15;
+        lampL.intensity = on ? 1.3 : 0;
+        ldr.forEach((o) => {
+          o.m.material.emissiveIntensity = 0.15 + 2 * (o.x < 0 ? Lv : Rv);
+        });
+        const h = 12 + cl(phi, -90, 90) / 15,
+          hh = Math.floor(h);
+        $("hr").textContent = up
+          ? String(hh).padStart(2, "0") +
+            ":" +
+            String(Math.floor((h - hh) * 60)).padStart(2, "0")
+          : "malam";
+        $("tt").textContent = tilt.toFixed(0) + "°";
+        pc2("bl", Lv);
+        pc2("br", Rv);
+        pc2("bp", pw);
+        pc2("bs", ps);
+        pc2("bb", bat / 100);
+        $("tl").textContent = (Lv * 100).toFixed(0) + "%";
+        $("tr").textContent = (Rv * 100).toFixed(0) + "%";
+        $("tp").textContent = (pw * 100).toFixed(0) + "%";
+        $("ts").textContent = (ps * 100).toFixed(0) + "%";
+        $("tb").textContent = bat.toFixed(0) + "%";
+        $("lp").textContent = on ? "menyala" : "mati";
+        $("st").textContent = {
+          aman: wind
+            ? "Mode aman: angin kencang, atap kembali datar"
+            : "Mode aman: matahari terbenam, atap datar dan lampu menyala",
+          rtc: "Mendung: sensor tidak bisa menentukan arah, atap mengikuti jadwal jam (RTC)",
+          gerak:
+            "Sisi " +
+            (df > 0 ? "kanan" : "kiri") +
+            " lebih terang, servo memiringkan atap ke sana",
+          kunci: "Seimbang: atap menghadap matahari, servo berhenti",
+          batas: "Batas gerak servo (±50°): atap tidak bisa miring lagi",
+        }[mode];
+        for (const k in P) P[k].g.position.copy(P[k].dir).multiplyScalar(ex);
+        can.position.y = 6.05 + ex * 2.6;
+        can.rotation.z = -tilt * RAD;
+        hg.rotation.z = -tilt * RAD;
+        if (go) {
+          cam.position.lerp(goal.p, 0.08);
+          ctl.target.lerp(goal.t, 0.08);
+          if (cam.position.distanceTo(goal.p) < 0.03) go = false;
+        }
+        ctl.update();
+        R.render(sc, cam);
+      })();
+    </script>
+  </body>
+</html>
